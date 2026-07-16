@@ -1,0 +1,35 @@
+# Hot reload pour développement local avec Air.
+
+[build]
+# Commentaires : commande de build Air pour produire le binaire dans un dossier tmp.
+cmd = "go build -o ./tmp/sms-otp main.go"
+bin = "./tmp/sms-otp"
+full_bin = "./tmp/sms-otp"
+
+# On observe les fichiers Go uniquement
+include_ext = ["go"]
+
+# Dossiers exclus
+exclude_dir = ["tmp", "vendor", "testdata"]
+
+# Fichiers exclus
+exclude_file = ["_test.go"]
+
+delay = 1000
+stop_on_error = true
+send_interrupt = true
+kill_delay = 500
+
+[log]
+# Affiche l'heure des logs
+time = true
+
+[color]
+main = "magenta"
+watcher = "cyan"
+build = "yellow"
+runner = "green"
+
+[misc]
+clean_on_exit = true
+

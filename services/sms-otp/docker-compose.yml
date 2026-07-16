@@ -1,0 +1,64 @@
+# docker-compose pour développer sms-otp uniquement (Redis + sms-otp).
+
+version: "3.9"
+
+services:
+  # Redis pour stockage OTP
+  redis:
+    image: redis:7.2-alpine
+    container_name: datakeys-redis
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis-data:/data
+    command: redis-server --appendonly yes
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+    restart: unless-stopped
+    networks:
+      - datakeys-net
+
+  # Microservice sms-otp
+  sms-otp:
+    container_name: datakeys-sms-otp
+    build:
+      context: .
+      dockerfile: Dockerfile
+    ports:
+      - "3001:3001"
+    env_file: .env
+    depends_on:
+      redis:
+        condition: service_healthy
+    restart: unless-stopped
+    networks:
+      - datakeys-net
+
+  # Développement hot-reload (désactivé par défaut)
+  # sms-otp-dev:
+  #   image: golang:1.22-alpine
+  #   container_name: datakeys-sms-otp-dev
+  #   working_dir: /app
+  #   volumes:
+  #     - .:/app
+  #   command: air
+  #   env_file: .env
+  #   depends_on:
+  #     redis:
+  #       condition: service_healthy
+  #   networks:
+  #     - datakeys-net
+
+# Persistance Redis
+volumes:
+  redis-data:
+    driver: local
+
+# Réseau dédié
+networks:
+  datakeys-net:
+    driver: bridge
+
